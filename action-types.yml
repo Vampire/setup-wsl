@@ -64,6 +64,9 @@ inputs:
     wsl-version:
         type: integer
 
+    timeout-minutes:
+        type: integer
+
 outputs:
     wsl-shell-wrapper-path:
         type: string

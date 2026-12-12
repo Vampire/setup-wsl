@@ -124,6 +124,14 @@ inputs:
         required: false
         default: '2'
 
+    timeout-minutes:
+        description: |
+            The maximum number of minutes the action may take before it is aborted with an error.
+            This can be used to avoid a workflow job hanging for a long time if an external service,
+            like the distribution download or the package repositories, does not respond.
+            By default the action has no timeout.
+        required: false
+
 outputs:
     wsl-shell-wrapper-path:
         description: |
