@@ -34,6 +34,7 @@ Table of Contents
     * [wsl-shell-user](#wsl-shell-user)
     * [wsl-shell-command](#wsl-shell-command)
     * [wsl-version](#wsl-version)
+    * [timeout-minutes](#timeout-minutes)
   * [Outputs](#outputs)
     * [wsl-shell-wrapper-path](#wsl-shell-wrapper-path)
     * [wsl-shell-distribution-wrapper-path](#wsl-shell-distribution-wrapper-path)
@@ -347,6 +348,22 @@ _**Example:**_
 - uses: Vampire/setup-wsl@v7
   with:
     wsl-version: 1
+```
+
+#### timeout-minutes
+
+The maximum number of minutes the action may take before it is aborted with an error.
+This can be used to avoid a workflow job hanging for a long time if an external service,
+like the distribution download or the package repositories, does not respond.
+If the action is aborted, the currently running phase is included in the error message.
+
+By default the action has no timeout.
+
+_**Example:**_
+```yaml
+- uses: Vampire/setup-wsl@v7
+  with:
+    timeout-minutes: 15
 ```
 
 

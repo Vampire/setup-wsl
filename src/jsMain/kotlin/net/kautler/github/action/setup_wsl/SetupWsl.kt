@@ -45,6 +45,7 @@ import actions.tool.cache.find
 import kotlinx.coroutines.CoroutineStart.LAZY
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asFlow
@@ -53,6 +54,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import net.kautler.github.action.setup_wsl.InstallMethod.APP_BUNDLE
 import net.kautler.github.action.setup_wsl.InstallMethod.TARBALL
 import net.kautler.github.action.setup_wsl.InstallMethod.WSL_FILE
@@ -261,6 +263,16 @@ val additionalPackages by lazy {
         .toTypedArray()
 }
 
+val timeoutMinutes by lazy {
+    val input = getInput("timeout-minutes")
+    if (input.isEmpty()) {
+        null
+    } else {
+        input.toIntOrNull()?.takeIf { it > 0 }
+            ?: error("'$input' is not a valid positive integer for 'timeout-minutes'.")
+    }
+}
+
 val wslShellUser by lazy {
     getInput("wsl-shell-user")
 }
@@ -313,7 +325,17 @@ val wslShellDistributionWrapperPath by lazy {
 }
 
 suspend fun main() {
+    var watchdog: Job? = null
     runCatching {
+        watchdog = timeoutMinutes?.let { minutes ->
+            GlobalScope.launch {
+                delay(minutes.minutes)
+                val phase = currentPhase?.let { " while running the '$it' step" } ?: ""
+                setFailed("The action did not complete within $minutes minute(s)$phase and was aborted.")
+                process.exit(1)
+            }
+        }
+
         group("Verify Windows Environment", ::verifyWindowsEnvironment)
 
         if (getInput("only safe actions").isEmpty()
@@ -359,6 +381,7 @@ suspend fun main() {
         debug(it.stackTraceToString())
         setFailed(it.message ?: "$it")
     }
+    watchdog?.cancel()
 }
 
 suspend fun extractZip(archive: String): String {
@@ -385,12 +408,16 @@ suspend fun executeWslCommand(
     }
 }
 
+private var currentPhase: String? = null
+
 suspend fun <T> group(name: String, fn: suspend () -> T): T {
     startGroup(name)
+    currentPhase = name
     try {
         return fn()
     } finally {
         endGroup()
+        currentPhase = null
     }
 }
 
