@@ -18,12 +18,17 @@ package net.kautler.github.action.setup_wsl
 
 import actions.core.debug
 import actions.core.info
+import kotlinx.coroutines.CancellationException
 
 internal suspend inline fun <T> retry(amount: Int, crossinline block: suspend () -> T): T {
     (1..amount).map { i ->
         runCatching {
             return block()
         }.onFailure {
+            if (it is CancellationException) {
+                throw it
+            }
+
             if (i != amount) {
                 debug(it.stackTraceToString())
                 info("Failure happened, retrying (${it.message ?: it})")

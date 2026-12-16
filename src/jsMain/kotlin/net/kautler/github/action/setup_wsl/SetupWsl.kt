@@ -42,6 +42,7 @@ import actions.tool.cache.cacheDir
 import actions.tool.cache.cacheFile
 import actions.tool.cache.downloadTool
 import actions.tool.cache.find
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart.LAZY
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -356,6 +357,10 @@ suspend fun main() {
         setOutput("wsl-shell-wrapper-path", wslShellWrapperPath)
         setOutput("wsl-shell-distribution-wrapper-path", wslShellDistributionWrapperPath)
     }.onFailure {
+        if (it is CancellationException) {
+            throw it
+        }
+
         debug(it.stackTraceToString())
         setFailed(it.message ?: "$it")
     }
