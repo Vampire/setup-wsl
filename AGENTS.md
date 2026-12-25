@@ -22,3 +22,10 @@
 - When a workflow needs to change, modify the `*.main.kts` script and regenerate the YAML with the
   Gradle task `preprocessWorkflows` (or `preprocess<Name>Workflow` for a single workflow).
 - A consistency check workflow fails if a YAML file does not match its `*.main.kts` source, so editing only the YAML is always wrong.
+
+## Tests
+
+**The tests are the Test GitHub workflow itself.**
+
+- The `test` workflow (`.github/workflows/test.yaml`, generated from `test.main.kts`) is the tests; there is no separate test execution outside of it.
+- The other workflows only perform their specific checks (e.g. YAML consistency, action typing, dependency versions) and are not tests.
