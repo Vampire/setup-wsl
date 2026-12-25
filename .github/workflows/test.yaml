@@ -1066,6 +1066,7 @@ jobs:
         wsl-conf: |-
           [automount]
           options = uid=1000
+          # it's a "test" with `backticks` and \backslash
         wsl-version: '1'
     - id: 'step-2'
       name: 'Delete wsl-bash'
@@ -1094,7 +1095,7 @@ jobs:
       shell: 'wsl-bash {0}'
       run: |-
         [ -f /etc/wsl.conf ]
-        diff -u <(echo -e '[automount]\noptions = uid=1000') /etc/wsl.conf
+        diff -u <(echo -en "[automount]\noptions = uid=1000\n# it's a \"test\" with \`backticks\` and \\\\backslash") /etc/wsl.conf
       if: |-
         always()
         && (steps.step-1.outcome == 'success')
@@ -1259,7 +1260,7 @@ jobs:
       shell: 'wsl-bash {0}'
       run: |-
         if [ -f /etc/wsl.conf ]; then
-            if diff -u <(echo -e '[automount]\nroot = /') /etc/wsl.conf; then
+            if diff -u <(echo -en '[automount]\nroot = /') /etc/wsl.conf; then
                 false
             fi
         fi
@@ -1300,7 +1301,7 @@ jobs:
       shell: 'wsl-bash {0}'
       run: |-
         [ -f /etc/wsl.conf ]
-        diff -u <(echo -e '[automount]\nroot = /') /etc/wsl.conf
+        diff -u <(echo -en '[automount]\nroot = /') /etc/wsl.conf
       if: |-
         always()
         && (steps.step-7.outcome == 'success')
